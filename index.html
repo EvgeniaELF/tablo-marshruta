@@ -391,7 +391,7 @@ a:hover { text-decoration-color: var(--orange); }
   </script>
   <script>
 (() => {
-  const rows = [...document.querySelectorAll('.track-list > .track-row:not(.place-row)')];
+  const rows = [...document.querySelectorAll('.track-list > .track-row')];
   if (!rows.length) return;
 
   const actions = document.querySelector('.board-actions');
@@ -428,34 +428,37 @@ a:hover { text-decoration-color: var(--orange); }
     return loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup));
   }
 
-  async function participant(row) {
+  async function exportRow(row) {
     const number = row.querySelector('.participant-number');
-    const badge = number.querySelector('img');
+    const badge = number?.querySelector('img');
+    const place = row.querySelector('.place-title');
     const [route, badgeImage] = await Promise.all([
       routeImage(row.querySelector('.mini-route')),
       badge ? loadImage(badge.src) : null,
     ]);
 
     return {
-      number: number.textContent.trim(),
+      number: number?.textContent.trim(),
+      place: place?.textContent.trim(),
+      background: place ? getComputedStyle(row).backgroundColor : null,
       badge: badgeImage,
       route,
       days: [...row.querySelectorAll('.day-pill')].map((pill) => ({
         label: pill.firstChild.textContent.trim(),
         accepted: pill.classList.contains('is-accepted'),
       })),
-      status: row.querySelector('.participant-status').textContent.trim(),
+      status: row.querySelector('.participant-status')?.textContent.trim(),
     };
   }
 
-  function drawBoard(people) {
+  function drawBoard(entries) {
     const styles = getComputedStyle(document.documentElement);
     const color = (name) => styles.getPropertyValue('--' + name).trim();
     const width = 900;
     const card = { x: 20, y: 20, width: 860 };
     const table = { x: 44, y: 153, width: 812, header: 44, row: 112 };
     const columns = { number: 113, route: 261, days: 410, status: 492 };
-    const tableHeight = table.header + people.length * table.row;
+    const tableHeight = table.header + entries.length * table.row;
     const elfBox = { x: 639, y: table.y + tableHeight - 135, size: 232 };
     const footer = elfBox.y + elfBox.size + 2;
     const cardHeight = footer + 45 - card.y;
@@ -490,8 +493,7 @@ a:hover { text-decoration-color: var(--orange); }
       ctx.fillText(value, x, y, maxWidth ?? width);
     }
 
-    function wrappedStatus(value, y) {
-      const maxWidth = elfBox.x - columns.status - 4;
+    function wrappedLabel(value, x, y, { maxWidth, align = 'left' }) {
       ctx.font = '800 18px Nunito, sans-serif';
       const lines = [];
       let line = '';
@@ -506,7 +508,7 @@ a:hover { text-decoration-color: var(--orange); }
       }
       lines.push(line);
       lines.forEach((value, i) => {
-        label(value, columns.status, y + (i - (lines.length - 1) / 2) * 22, { size: 18, maxWidth });
+        label(value, x, y + (i - (lines.length - 1) / 2) * 22, { size: 18, maxWidth, align });
       });
     }
 
@@ -546,26 +548,33 @@ a:hover { text-decoration-color: var(--orange); }
     label(headings[2].textContent.trim(), columns.days, headerY, { align: 'center' });
     label(headings[3].textContent.trim(), columns.status, headerY);
 
-    people.forEach((person, index) => {
+    entries.forEach((entry, index) => {
       const top = table.y + table.header + table.row * index;
       const middle = top + table.row / 2;
+      if (entry.place) {
+        box(table.x + 1, top, table.width - 2, table.row - 1, [0, 0, 19, 19], entry.background);
+      }
       if (index) {
         ctx.fillStyle = color('line');
         ctx.fillRect(table.x, top, table.width, 1);
       }
 
-      box(columns.number - 32, middle - 32, 64, 64, 14, color('mist'));
-      if (person.badge) {
-        const imageScale = 52 / Math.max(person.badge.naturalWidth, person.badge.naturalHeight);
-        const w = person.badge.naturalWidth * imageScale;
-        const h = person.badge.naturalHeight * imageScale;
-        ctx.drawImage(person.badge, columns.number - w / 2, middle - h / 2, w, h);
+      if (entry.place) {
+        wrappedLabel(entry.place, columns.number, middle, { align: 'center', maxWidth: 104 });
       } else {
-        label(person.number, columns.number, middle, { align: 'center', maxWidth: 56 });
+        box(columns.number - 32, middle - 32, 64, 64, 14, color('mist'));
+        if (entry.badge) {
+          const imageScale = 52 / Math.max(entry.badge.naturalWidth, entry.badge.naturalHeight);
+          const w = entry.badge.naturalWidth * imageScale;
+          const h = entry.badge.naturalHeight * imageScale;
+          ctx.drawImage(entry.badge, columns.number - w / 2, middle - h / 2, w, h);
+        } else {
+          label(entry.number, columns.number, middle, { align: 'center', maxWidth: 56 });
+        }
       }
 
-      ctx.drawImage(person.route, columns.route - 74, middle - 68, 148, 116);
-      person.days.forEach((day, i) => {
+      ctx.drawImage(entry.route, columns.route - 74, middle - 68, 148, 116);
+      entry.days.forEach((day, i) => {
         const y = middle + (i - 1) * 27;
         const outline = color(day.accepted ? 'orange' : 'line-strong');
         box(columns.days - 40, y - 11, 80, 22, 11, day.accepted ? outline : color('white'), outline);
@@ -574,7 +583,9 @@ a:hover { text-decoration-color: var(--orange); }
           fill: day.accepted ? color('deep-green') : color('muted'),
         });
       });
-      wrappedStatus(person.status, middle);
+      if (entry.status) {
+        wrappedLabel(entry.status, columns.status, middle, { maxWidth: elfBox.x - columns.status - 4 });
+      }
     });
 
     ctx.drawImage(elf, elfBox.x, elfBox.y, elfBox.size, elfBox.size);
@@ -590,8 +601,8 @@ a:hover { text-decoration-color: var(--orange); }
     button.textContent = 'Готовлю PNG…';
     feedback.textContent = '';
     try {
-      const [people] = await Promise.all([Promise.all(rows.map(participant)), document.fonts.ready, elf.decode(), logo.decode()]);
-      const canvas = drawBoard(people);
+      const [entries] = await Promise.all([Promise.all(rows.map(exportRow)), document.fonts.ready, elf.decode(), logo.decode()]);
+      const canvas = drawBoard(entries);
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('Empty PNG');
 
