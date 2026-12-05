@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2d4f36">
+  <meta name="description" content="Табло практикума «Маршрут проявленности». Личные треки участников по принятым заданиям.">
+  <title>Табло маршрута проявленности</title>
+  <link rel="icon" href="{{LOGO}}">
+  <style>{{FONTS}}
+{{CSS}}</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="window-bar">
+      <div class="brand">
+        <span class="brand-badge"><img class="brand-logo" src="{{BRAND_LOGO}}" alt="" width="38" height="38"></span>
+        <span class="brand-label">«Маршрут проявленности» от проекта «Жажда порядка»</span>
+      </div>
+      <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </header>
+
+    <div class="window-body">
+      <header class="intro">
+        <h1>Табло маршрута <span class="title-accent">проявленности</span></h1>
+        <img class="intro-elf" src="{{ELF}}" width="1254" height="1254" alt="">
+      </header>
+
+      <section class="track-window" aria-labelledby="track-heading">
+        <header class="track-list-head">
+          <h2 id="track-heading">Участник</h2>
+          <p class="column-label route-label">Маршрут <span aria-hidden="true">↓</span></p>
+          <p class="column-label task-label">Задания</p>
+          <p class="column-label status-label">Статус</p>
+        </header>
+        <ul class="track-list">
+          {{TRACK_ROWS}}
+        </ul>
+      </section>
+
+      <section class="practice-note" aria-labelledby="practice-title">
+        <h2 id="practice-title">Свой трек есть и в «Жажде порядка»</h2>
+        <p>Каждую неделю мы отмечаем старт и финиш. На общем табло видно, как движешься ты и как идёт команда.</p>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <div class="board-actions" hidden>
+        <button class="board-export" type="button">Скачать табло (PNG)</button>
+        <p class="export-status" role="status"></p>
+      </div>
+      <p class="author">Женя Хабатулина <a href="https://t.me/zhenya_habatulina" target="_blank" rel="noopener noreferrer">@zhenya_habatulina</a></p>
+    </footer>
+  </main>
+  <script>
+    const heading = document.querySelector('.intro h1');
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(([entry]) => {
+        heading.style.setProperty('--title-scale', (entry.contentRect.width * 0.118) + 'px');
+      }).observe(heading);
+    }
+  </script>
+  <script>
+{{EXPORT_JS}}
+  </script>
+</body>
+</html>

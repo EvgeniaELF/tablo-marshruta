@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2d4f36">
+  <title>Сторис · Маршрут проявленности</title>
+  <style>
+    @font-face {
+      font-family: Nunito;
+      src: url("../nunito-extrabold.ttf") format("truetype");
+      font-weight: 800;
+      font-display: swap;
+    }
+    :root {
+      color: #2d4f36;
+      font: 800 1rem/1.35 Nunito, system-ui, sans-serif;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(12px, 3vw, 26px);
+      background: radial-gradient(#bdcbbb60 1px, transparent 1px) 0 0 / 20px 20px, #fcfbf6;
+    }
+    main {
+      width: min(100%, 33rem);
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1.5px solid #2d4f36;
+      border-radius: 20px;
+      box-shadow: 4px 5px 0 #cedace;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      padding: .8rem 1rem;
+      background: #2d4f36;
+      color: #ffefcd;
+    }
+    header a { color: inherit; text-underline-offset: .2em; }
+    header span { flex: none; letter-spacing: .12em; }
+    section { padding: clamp(.85rem, 3vw, 1.4rem); }
+    h1 { margin: 0; font-size: clamp(1.3rem, 5vw, 1.8rem); line-height: 1.16; }
+    .title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+    .participant-number {
+      display: grid;
+      place-items: center;
+      flex: none;
+      min-width: 46px;
+      padding: 5px;
+      min-height: 46px;
+      border-radius: 12px;
+      background: #eaf0e5;
+    }
+    .participant-number img { width: 36px; height: auto; }
+    video {
+      display: block;
+      width: min(100%, 17.5rem);
+      aspect-ratio: 9 / 16;
+      margin: 1rem auto;
+      border-radius: 14px;
+      background: #fffefa;
+    }
+    .download {
+      display: grid;
+      place-items: center;
+      width: fit-content;
+      min-height: 44px;
+      margin: 0 auto;
+      padding: .5rem 1rem;
+      border-radius: 12px;
+      background: #2d4f36;
+      color: #ffefcd;
+      text-decoration: none;
+    }
+    :focus-visible { outline: 2px solid #ec8502; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="../../">Табло маршрута проявленности</a>
+      <span aria-hidden="true">···</span>
+    </header>
+    <section aria-labelledby="heading">
+      <div class="title">
+        <h1 id="heading">Мой маршрут проявленности</h1>
+        $badge
+      </div>
+      <video src="$video" controls playsinline preload="metadata" aria-label="Анимация маршрута"></video>
+      <a class="download" href="$video" download="marshrut-proyavlennosti-storis.mp4">Скачать сторис</a>
+    </section>
+  </main>
+</body>
+</html>

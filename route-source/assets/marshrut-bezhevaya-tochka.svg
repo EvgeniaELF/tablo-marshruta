@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <title id="title">Маршрут проявленности</title>
+  <desc id="desc">Зелёный маршрут раздваивается. Оранжевая линия проходит по общему входу. Бежевая точка отмечает развилку.</desc>
+  <g transform="translate(4 33)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#2D4F36" stroke-width="34">
+      <path d="M 74 261 C 119 262 150 246 168 213 C 188 176 174 147 204 124 C 235 101 267 121 307 82"/>
+      <path d="M 181 174 C 202 165 221 187 244 200 C 265 212 288 216 318 211"/>
+    </g>
+    <path d="M 92 260.6 C 128.5 257.5 152.7 241 168 213 C 172 205.6 174.64 198.52 176.544 191.744"
+          stroke="#EC8502" stroke-width="10"/>
+    <circle cx="181" cy="174" r="8.5" fill="#FFEFCD"/>
+  </g>
+</svg>
