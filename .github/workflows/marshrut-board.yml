@@ -1,0 +1,64 @@
+name: Табло маршрута проявленности
+run-name: Маршрут · ${{ inputs.publication_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      board:
+        description: Номера участниц и принятые задания
+        required: true
+        type: string
+      publication_id:
+        description: Идентификатор публикации
+        required: true
+        type: string
+
+concurrency:
+  group: marshrut-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Получить исходники
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Собрать табло
+        run: python3 route-source/publication.py build
+        env:
+          ROUTE_BOARD: ${{ inputs.board }}
+          PUBLICATION_ID: ${{ inputs.publication_id }}
+      - name: Подготовить файлы Pages
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: route-source/tablo
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Получить скрипт проверки
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Опубликовать табло
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Проверить страницу после публикации
+        run: python3 route-source/publication.py verify
+        env:
+          PUBLICATION_ID: ${{ inputs.publication_id }}
