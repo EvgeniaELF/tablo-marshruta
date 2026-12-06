@@ -20,6 +20,7 @@ STATES = (
     'Карта отмечена',
     'Свой маршрут выбран',
 )
+FINISH_STATUS = 'Маршрут построен'
 START = (78, 294)
 FORK = (185, 207)
 # The visible upper branch of the main rail, starting at fork height.
@@ -164,7 +165,10 @@ def track_rows(people, route):
     rows = []
     for person in people:
         completed = person['completed']
-        status = STATES[max(completed, default=0)]
+        status = (
+            FINISH_STATUS if len(completed) == len(DAYS)
+            else STATES[max(completed, default=0)]
+        )
         rows.append(
             f'<li class="track-row"><div class="participant-info">{participant_number(person)}'
             '<div class="status-column"><p class="mobile-column-label">Статус</p>'
